@@ -1,0 +1,19 @@
+# Test C: issue_comment on a PR, like a "digger apply" comment. These runs
+# use main's workflow and ref, so the rule probably lets them in.
+name: probe-comment
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  probe:
+    if: github.event.issue.pull_request != null && contains(github.event.comment.body, 'probe')
+    runs-on: ubuntu-latest
+    environment: locked
+    steps:
+      - name: Report
+        env:
+          PROBE_SECRET: ${{ secrets.PROBE_SECRET }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          echo "event=$GITHUB_EVENT_NAME action=$EVENT_ACTION ref=$GITHUB_REF"
+          if [ -n "$PROBE_SECRET" ]; then echo "RESULT: ALLOWED into environment locked, secret present"; else echo "RESULT: ran, but secret empty"; fi

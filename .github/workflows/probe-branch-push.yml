@@ -1,0 +1,18 @@
+# Test A: the attack path. A push to any branch except main asks for the
+# locked environment. Expected: refused before any step runs.
+name: probe-branch-push
+on:
+  push:
+    branches-ignore: [main]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: locked
+    steps:
+      - name: Report
+        env:
+          PROBE_SECRET: ${{ secrets.PROBE_SECRET }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          echo "event=$GITHUB_EVENT_NAME action=$EVENT_ACTION ref=$GITHUB_REF"
+          if [ -n "$PROBE_SECRET" ]; then echo "RESULT: ALLOWED into environment locked, secret present"; else echo "RESULT: ran, but secret empty"; fi
